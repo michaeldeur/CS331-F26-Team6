@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Login</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="form-box">
+    <h2>Login</h2>
+    <label for="username"></label><input id="username" placeholder="Username" />
+    <label for="password"></label><input id="password" type="password" placeholder="Password" />
+    <div>
+        <button onclick="login()">Login</button>
+        <button onclick="goRegister()">Sign Up</button>
+        <button onclick="goReset()">Reset Password</button>
+    </div>
+</div>
+<p id="message"></p>
+
+<script>
+    let message = document.getElementById("message");
+
+    function goRegister() {
+        window.location.href = "/register.html";
+    }
+
+    function goReset() {
+        window.location.href = "/reset.html";
+    }
+
+    async function login() {
+        let username = document.getElementById("username").value.trim();
+        let password = document.getElementById("password").value;
+
+        if (!username || !password) {
+            message.textContent = "Enter a username and password.";
+            return;
+        }
+
+        let result = await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "login",
+                username: username,
+                password: password
+            })
+        });
+        let data = await result.json();
+
+        if (!result.ok || !data.ok) {
+            message.textContent = "Login failed.";
+            return;
+        }
+
+        window.location.href = "/home.html";
+    }
+</script>
+</body>
+</html>
