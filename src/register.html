@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Sign Up</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="form-box">
+    <h2>Sign Up</h2>
+    <label for="username"></label><input id="username" placeholder="Username" />
+    <label for="password"></label><input id="password" type="password" placeholder="Password" />
+    <label for="q1"></label><input id="q1" placeholder="Question 1: Birth city?" />
+    <label for="q2"></label><input id="q2" placeholder="Question 2: Favorite food?" />
+    <div>
+        <button onclick="register()">Create Account</button>
+        <button onclick="goLogin()">Back to Login</button>
+    </div>
+</div>
+
+<p id="message"></p>
+
+<script>
+    let message = document.getElementById("message");
+
+    function goLogin() {
+        window.location.href = "/index.html";
+    }
+
+    async function register() {
+        let username = document.getElementById("username").value.trim();
+        let password = document.getElementById("password").value;
+        let q1 = document.getElementById("q1").value.trim();
+        let q2 = document.getElementById("q2").value.trim();
+
+        if (!username || !password || !q1 || !q2) {
+            message.textContent = "Fill in all fields.";
+            return;
+        }
+
+        let result = await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: "register",
+                username: username,
+                password: password,
+                q1: q1,
+                q2: q2
+            })
+        });
+        let data = await result.json();
+
+        if (!result.ok || !data.ok) {
+            message.textContent = "Sign up failed.";
+            return;
+        }
+
+        window.location.href = "/index.html";
+    }
+</script>
+</body>
+</html>
