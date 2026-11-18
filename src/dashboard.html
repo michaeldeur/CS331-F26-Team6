@@ -1,0 +1,34 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Dashboard</title>
+    <link rel="stylesheet" href="/style.css" />
+</head>
+<body>
+<div class="form-box">
+    <h2 style="color: orangered;">Authenticated</h2>
+    <p id="info" style="color: orangered;">You are signed in.</p>
+    <button type="button" onclick="logout()">Sign Out</button>
+</div>
+<script>
+    let info = document.getElementById("info");
+
+    async function logout() {
+        let result = await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "logout" })
+        });
+        let data = await result.json();
+
+        if (!result.ok || !data.ok) {
+            info.textContent = "Could not sign out.";
+            return;
+        }
+
+        window.location.href = "/index.html";
+    }
+</script>
+</body>
+</html>
