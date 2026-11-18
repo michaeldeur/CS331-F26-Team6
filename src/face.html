@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8" />
+    <title>Face Setup</title>
+    <link rel="stylesheet" href="/style.css" />
+    <script defer src="/face-api.min.js"></script>
+</head>
+<body>
+<div class="form-box">
+    <h2 id="title">Face Setup</h2>
+    <video id="video" autoplay muted playsinline></video>
+
+    <div>
+        <button id="verify-button">Verify Face</button>
+        <button id="enroll-button">Enroll Face</button>
+        <button onclick="goBack()">Back</button>
+    </div>
+</div>
+<p id="message"></p>
+
+<script>
+    let video = document.getElementById("video");
+    let message = document.getElementById("message");
+    let verifyButton = document.getElementById("verify-button");
+    let enrollButton = document.getElementById("enroll-button");
+
+    function goBack() {
+        window.location.href = "/index.html";
+    }
+
+    async function startPage() {
+        message.textContent = "Loading...";
+        await faceapi.nets.tinyFaceDetector.loadFromUri("/models");
+        await faceapi.nets.faceLandmark68Net.loadFromUri("/models");
+        await faceapi.nets.faceRecognitionNet.loadFromUri("/models");
+        video.srcObject = await navigator.mediaDevices.getUserMedia({ video: true, audio: false });
+        message.textContent = "Ready";
+    }
+
+    addEventListener("DOMContentLoaded", startPage);
+</script>
+</body>
+</html>
