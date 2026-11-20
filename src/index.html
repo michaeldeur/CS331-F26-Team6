@@ -54,7 +54,9 @@
             return;
         }
 
-        window.location.href = "/home.html";
+        localStorage.setItem("mode", "login");
+        localStorage.setItem("hasFace", data.hasFace ? "true" : "false");
+        window.location.href = "/face.html";
     }
 </script>
 </body>
