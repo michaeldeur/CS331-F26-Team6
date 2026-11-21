@@ -12,8 +12,8 @@
     <video id="video" autoplay muted playsinline></video>
 
     <div>
-        <button id="verify-button">Verify Face</button>
-        <button id="enroll-button">Enroll Face</button>
+        <button id="verify-button" onclick="verifyFace()">Verify Face</button>
+        <button id="enroll-button" onclick="enrollFace()">Enroll Face</button>
         <button onclick="goBack()">Back</button>
     </div>
 </div>
@@ -24,6 +24,15 @@
     let message = document.getElementById("message");
     let verifyButton = document.getElementById("verify-button");
     let enrollButton = document.getElementById("enroll-button");
+    let mode = localStorage.getItem("mode");
+
+    if (mode === "register") {
+        document.getElementById("title").textContent = "Enroll Face";
+        verifyButton.style.display = "none";
+    } else {
+        document.getElementById("title").textContent = "Verify Face";
+        enrollButton.style.display = "none";
+    }
 
     function goBack() {
         window.location.href = "/index.html";
@@ -39,6 +48,48 @@
     }
 
     addEventListener("DOMContentLoaded", startPage);
+
+    async function getFacePoints() {
+        let options = new faceapi.TinyFaceDetectorOptions();
+        let hit = await faceapi.detectSingleFace(video, options).withFaceLandmarks().withFaceDescriptor();
+        if (!hit) {
+            return null;
+        }
+        return Array.from(hit.descriptor);
+    }
+
+    async function sendFace(action) {
+        message.textContent = "Scanning...";
+        let facePoints = await getFacePoints();
+        if (!facePoints) {
+            message.textContent = "No face found.";
+            return;
+        }
+
+        let result = await fetch("/", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+                action: action,
+                facePoints: facePoints
+            })
+        });
+
+        if (!result.ok) {
+            message.textContent = "Face check failed.";
+            return;
+        }
+
+        window.location.href = "/dashboard.html";
+    }
+
+    async function verifyFace() {
+        await sendFace("verify");
+    }
+
+    async function enrollFace() {
+        await sendFace("enroll");
+    }
 </script>
 </body>
 </html>
