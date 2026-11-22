@@ -1,0 +1,41 @@
+body {
+    font-family: Arial, sans-serif;
+    min-height: 100vh;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    background-color: black;
+    color: lawngreen;
+}
+
+.form-box {
+    width: 340px;
+    padding: 20px;
+    border: 3px solid darkcyan;
+    border-radius: 8px;
+}
+
+input {
+    width: 100%;
+    padding: 6px;
+    margin: 5px 0;
+    border: 1px solid ;
+    border-radius: 6px;
+    box-sizing: border-box;
+}
+
+button {
+    padding: 6px 12px;
+    margin: 4px;
+    color: lawngreen;
+    background-color: darkcyan;
+}
+
+video {
+    width: 100%;
+    background: black;
+    margin: 10px 0;
+}

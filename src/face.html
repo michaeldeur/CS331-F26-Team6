@@ -25,6 +25,7 @@
     let verifyButton = document.getElementById("verify-button");
     let enrollButton = document.getElementById("enroll-button");
     let mode = localStorage.getItem("mode");
+    let finished = false;
 
     if (mode === "register") {
         document.getElementById("title").textContent = "Enroll Face";
@@ -80,6 +81,7 @@
             return;
         }
 
+        finished = true;
         window.location.href = "/dashboard.html";
     }
 
