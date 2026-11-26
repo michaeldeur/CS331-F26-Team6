@@ -50,6 +50,29 @@ public class PasswordAuthentication {
         return true;
     }
 
+    public boolean resetPassword(String username, String answer1, String answer2, String newPassword) {
+        String cleanedUser = cleanUser(username);
+        String cleanedAnswer1 = cleanAnswer(answer1);
+        String cleanedAnswer2 = cleanAnswer(answer2);
+        String stored1 = findField("SELECT q1 FROM users WHERE username = ?", cleanedUser, "q1");
+        String stored2 = findField("SELECT q2 FROM users WHERE username = ?", cleanedUser, "q2");
+        if (cleanedUser.isEmpty() || newPassword == null || newPassword.isEmpty()
+                || stored1 == null || stored2 == null
+                || !stored1.equals(cleanedAnswer1) || !stored2.equals(cleanedAnswer2)) {
+            return false;
+        }
+        String salt = UUID.randomUUID().toString();
+        runUpdate("UPDATE users SET salt = ?, hash = ? WHERE username = ?",
+                new String[]{salt, hashPassword(salt + newPassword), cleanedUser});
+        return true;
+    }
+
+    public boolean hasFace(String username) {
+        String cleanedUser = cleanUser(username);
+        String face = findField("SELECT face FROM users WHERE username = ?", cleanedUser, "face");
+        return face != null && !face.trim().isEmpty();
+    }
+
     public void logout() {
         currentUser = null;
     }
