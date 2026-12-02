@@ -38,6 +38,15 @@ public class RequestHandler implements HttpHandler {
                 authentication.logout();
                 send(channel, 200, "{\"ok\":true}");
                 break;
+            case "enroll":
+                boolean enrollOk = authentication.getCurrentUser() != null && faceAuthentication.enroll(readFace(body));
+                send(channel, 200, "{\"ok\":" + enrollOk + "}");
+                break;
+            case "verify":
+                double[] face = readFace(body);
+                double dist = (face == null || authentication.getCurrentUser() == null) ? -1 : faceAuthentication.verify(face);
+                send(channel, 200, "{\"distance\":" + dist + "}");
+                break;
             default:
                 send(channel, 200, "{\"ok\":false}");
                 break;
@@ -80,5 +89,20 @@ public class RequestHandler implements HttpHandler {
         int startValue = i < 0 ? -1 : json.indexOf('"', json.indexOf(':', i));
         int EndValue = startValue < 0 ? -1 : json.indexOf('"', startValue + 1);
         return (startValue < 0 || EndValue < 0) ? null : json.substring(startValue + 1, EndValue);
+    }
+
+    private static double[] readFace(String json) {
+        int i = json.indexOf("\"facePoints\"");
+        int startArray = i < 0 ? -1 : json.indexOf('[', json.indexOf(':', i));
+        int endArray = startArray < 0 ? -1 : json.indexOf(']', startArray + 1);
+        if (startArray < 0 || endArray < 0) {
+            return null;
+        }
+        String[] facePointsStringArray = json.substring(startArray + 1, endArray).trim().split(",");
+        double[] facePoints = new double[128];
+        for (int k = 0; k < 128; k++) {
+            facePoints[k] = Double.parseDouble(facePointsStringArray[k].trim());
+        }
+        return facePoints;
     }
 }
