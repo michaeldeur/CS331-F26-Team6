@@ -63,7 +63,7 @@
         message.textContent = "Scanning...";
         let facePoints = await getFacePoints();
         if (!facePoints) {
-            message.textContent = "No face found.";
+            msg.textContent = "No face found.";
             return;
         }
 

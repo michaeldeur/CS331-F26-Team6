@@ -52,7 +52,7 @@
         let data = await result.json();
 
         if (!result.ok || !data.ok) {
-            message.textContent = "Sign up failed.";
+            msg.textContent = "Sign up failed.";
             return;
         }
 
