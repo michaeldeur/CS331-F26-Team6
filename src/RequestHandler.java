@@ -1,3 +1,9 @@
+/**
+ * Author: Michael Deur
+ * Date: Fri Nov 20 07:49:22 AM MDT 2026
+ * Description: This class is a request handler that takes in HTTP requests, parses json, and
+ * completes actions based on the individual requests.
+ */
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import java.io.File;
@@ -9,6 +15,13 @@ public class RequestHandler implements HttpHandler {
     private static final PasswordAuthentication authentication = new PasswordAuthentication();
     private static final FaceAuthentication faceAuthentication = new FaceAuthentication(authentication);
 
+    /** This method uses GET requests to send files and takes incoming HTTP requests.
+     * Each item is read from the received json body, and then delegate what action is
+     * completed based on requested action.
+     *
+     * @param channel - HttpExchange channel object.
+     * @throws IOException - Exception for if there is a failure working with reading or sending information.
+     */
     public void handle(HttpExchange channel) throws IOException {
         if ("GET".equals(channel.getRequestMethod())) {
             sendFile(channel, channel.getRequestURI().getPath());
@@ -53,6 +66,12 @@ public class RequestHandler implements HttpHandler {
         }
     }
 
+    /** This private void helper sends a file that matches the provided path over the given HttpExchange channel.
+     *
+     * @param channel - HttpExchange channel object.
+     * @param path - String containing a file path.
+     * @throws IOException - Exception for if there is a failure working with the FileInputStream.
+     */
     private static void sendFile(HttpExchange channel, String path) throws IOException {
         String name = "/".equals(path) ? "index.html" : path.substring(1);
         File file = new File("src", name);
@@ -72,10 +91,27 @@ public class RequestHandler implements HttpHandler {
         sendRaw(channel, 200, type, data);
     }
 
+    /** This private void helper sends an HTTP response containing a status code and json over
+     * the given HttpExchange channel.
+     *
+     * @param channel - HttpExchange channel object.
+     * @param statusCode - An int containing an HTTP status code.
+     * @param json - String containing json text.
+     * @throws IOException - Exception for if there is a failure working with the OutputStream.
+     */
     private static void send(HttpExchange channel, int statusCode, String json) throws IOException {
         sendRaw(channel, statusCode, "application/json; charset=utf-8", json.getBytes("UTF-8"));
     }
 
+    /** This private void helper sends an HTTP response containing a status code, type, and data
+     * over the given HttpExchange channel
+     *
+     * @param channel - HttpExchange channel object.
+     * @param statusCode - An int containing an HTTP status code.
+     * @param contentType - String containing the response header type.
+     * @param data - A byte[] containing the body of data.
+     * @throws IOException - Exception for if there is a failure working with the OutputStream.
+     */
     private static void sendRaw(HttpExchange channel, int statusCode, String contentType, byte[] data) throws IOException {
         channel.getResponseHeaders().set("Content-Type", contentType);
         channel.sendResponseHeaders(statusCode, data.length);
@@ -84,6 +120,13 @@ public class RequestHandler implements HttpHandler {
         out.close();
     }
 
+    /** This private helper finds a key and returns the String full String value between
+     * the separators.
+     *
+     * @param json - String containing frontend json.
+     * @param key - String containing distinguishing key.
+     * @return String containing the value for a particular field.
+     */
     private static String readField(String json, String key) {
         int i = json.indexOf("\"" + key + "\"");
         int startValue = i < 0 ? -1 : json.indexOf('"', json.indexOf(':', i));
@@ -91,6 +134,13 @@ public class RequestHandler implements HttpHandler {
         return (startValue < 0 || EndValue < 0) ? null : json.substring(startValue + 1, EndValue);
     }
 
+    /** This private helper reads in a String containing json from the AI facial
+     * recognition component. The descriptor array with 128 points of the face
+     * is then parsed from json into a double[] array and returned.
+     *
+     * @param json - String containing frontend json.
+     * @return double[] containing 128 face points.
+     */
     private static double[] readFace(String json) {
         int i = json.indexOf("\"facePoints\"");
         int startArray = i < 0 ? -1 : json.indexOf('[', json.indexOf(':', i));
