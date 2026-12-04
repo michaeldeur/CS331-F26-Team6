@@ -27,6 +27,7 @@
     let mode = localStorage.getItem("mode");
     let finished = false;
 
+    // Show Enroll when registering and Verify when logging in.
     if (mode === "register") {
         document.getElementById("title").textContent = "Enroll Face";
         verifyButton.style.display = "none";
@@ -35,10 +36,12 @@
         enrollButton.style.display = "none";
     }
 
+    // This function goes back to the login screen.
     function goBack() {
         window.location.href = "/index.html";
     }
 
+    // This function sets up the models for the AI component.
     async function startPage() {
         message.textContent = "Loading...";
         await faceapi.nets.tinyFaceDetector.loadFromUri("/models");
@@ -48,8 +51,10 @@
         message.textContent = "Ready";
     }
 
+    // Call startPage on-load.
     addEventListener("DOMContentLoaded", startPage);
 
+    // This function uses the AI component to collect face point data.
     async function getFacePoints() {
         let options = new faceapi.TinyFaceDetectorOptions();
         let hit = await faceapi.detectSingleFace(video, options).withFaceLandmarks().withFaceDescriptor();
@@ -59,11 +64,12 @@
         return Array.from(hit.descriptor);
     }
 
+    // This function scans the face and the sends a request to check the face.
     async function sendFace(action) {
         message.textContent = "Scanning...";
         let facePoints = await getFacePoints();
         if (!facePoints) {
-            msg.textContent = "No face found.";
+            message.textContent = "No face found.";
             return;
         }
 
@@ -85,10 +91,12 @@
         window.location.href = "/dashboard.html";
     }
 
+    // This function calls sendFace with the action to verify.
     async function verifyFace() {
         await sendFace("verify");
     }
 
+    // This function calls sendFace with the action to enroll.
     async function enrollFace() {
         await sendFace("enroll");
     }

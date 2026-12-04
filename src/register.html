@@ -23,10 +23,12 @@
 <script>
     let message = document.getElementById("message");
 
+    // This function sends the user to the login page.
     function goLogin() {
         window.location.href = "/index.html";
     }
 
+    // This function collects the username, password security answers and sends a register HTTP request.
     async function register() {
         let username = document.getElementById("username").value.trim();
         let password = document.getElementById("password").value;
@@ -52,10 +54,11 @@
         let data = await result.json();
 
         if (!result.ok || !data.ok) {
-            msg.textContent = "Sign up failed.";
+            message.textContent = "Sign up failed.";
             return;
         }
 
+        // This is used by the face page to be able to show enroll or verify buttons.
         localStorage.setItem("mode", "register");
         window.location.href = "/face.html";
     }

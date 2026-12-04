@@ -14,6 +14,7 @@
 <script>
     let info = document.getElementById("info");
 
+    // This function sends a request to log the user out.
     async function logout() {
         let result = await fetch("/", {
             method: "POST",

@@ -21,14 +21,17 @@
 <script>
     let message = document.getElementById("message");
 
+    // This function sends the user to the register page.
     function goRegister() {
         window.location.href = "/register.html";
     }
 
+    // This function sends the user to the reset page.
     function goReset() {
         window.location.href = "/reset.html";
     }
 
+    // This function collects the username and password and sends a login HTTP request.
     async function login() {
         let username = document.getElementById("username").value.trim();
         let password = document.getElementById("password").value;
@@ -54,6 +57,7 @@
             return;
         }
 
+        // This is used by the face page to be able to show enroll or verify buttons.
         localStorage.setItem("mode", "login");
         localStorage.setItem("hasFace", data.hasFace ? "true" : "false");
         window.location.href = "/face.html";
