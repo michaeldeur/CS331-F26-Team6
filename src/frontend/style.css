@@ -39,3 +39,11 @@ video {
     background: black;
     margin: 10px 0;
 }
+
+p {
+    text-align: left;
+}
+
+#message, #info {
+    text-align: center;
+}

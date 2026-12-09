@@ -1,10 +1,12 @@
 /**
- * Author: Michael Deur
+ * Author: Michael Deur & Jeffery Hanson
  * Date: Fri Nov 19 01:32:12 PM MDT 2026
  * Description: This class contains password authentication methods including actions
  * like register, login, reset password, hashing, and running SQL scripts. The class
  * also creates a table named users if one does not exist.
  */
+package backend;
+
 import java.security.MessageDigest;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -45,17 +47,22 @@ public class PasswordAuthentication {
      * @param answer2 - String containing the answer to security question two.
      * @return boolean containing whether the registration was successful or not.
      */
-    public boolean register(String username, String password, String answer1, String answer2) {
+    public boolean register(String username, String password,
+                            String answer1, String answer2) {
         String cleanedUser = cleanUser(username);
         String cleanedAnswer1 = cleanAnswer(answer1);
         String cleanedAnswer2 = cleanAnswer(answer2);
-        if (cleanedUser.isEmpty() || password == null || password.isEmpty() || cleanedAnswer1.isEmpty() || cleanedAnswer2.isEmpty()
-                || findField("SELECT username FROM users WHERE username = ?", cleanedUser, "username") != null) {
+        if (cleanedUser.isEmpty() || !"OK".equals(checkPassword(password))
+                || cleanedAnswer1.isEmpty() || cleanedAnswer2.isEmpty()
+                || findField("SELECT username FROM users " +
+                "WHERE username = ?", cleanedUser, "username") != null) {
             return false;
         }
         String salt = UUID.randomUUID().toString();
-        runUpdate("INSERT INTO users(username, salt, hash, q1, q2, face) VALUES(?, ?, ?, ?, ?, NULL)",
-                new String[]{cleanedUser, salt, hashPassword(salt + password), cleanedAnswer1, cleanedAnswer2});
+        runUpdate("INSERT INTO users(username, salt, hash, q1, q2, face) " +
+                        "VALUES(?, ?, ?, ?, ?, NULL)",
+                new String[]{cleanedUser, salt, hashPassword(salt + password),
+                        cleanedAnswer1, cleanedAnswer2});
         currentUser = cleanedUser;
         return true;
     }
@@ -95,7 +102,7 @@ public class PasswordAuthentication {
         String cleanedAnswer2 = cleanAnswer(answer2);
         String stored1 = findField("SELECT q1 FROM users WHERE username = ?", cleanedUser, "q1");
         String stored2 = findField("SELECT q2 FROM users WHERE username = ?", cleanedUser, "q2");
-        if (cleanedUser.isEmpty() || newPassword == null || newPassword.isEmpty()
+        if (cleanedUser.isEmpty() || !"OK".equals(checkPassword(newPassword))
                 || stored1 == null || stored2 == null
                 || !stored1.equals(cleanedAnswer1) || !stored2.equals(cleanedAnswer2)) {
             return false;
@@ -194,6 +201,18 @@ public class PasswordAuthentication {
      */
     private static String cleanAnswer(String answer) {
         return (answer == null) ? "" : answer.trim().toLowerCase();
+    }
+
+    /** This private helper checks that the password is at least 8 characters long.
+     *
+     * @param password - String containing the password to validate.
+     * @return String containing whether it's a valid password or not.
+     */
+    public String checkPassword(String password) {
+        if (password == null || password.length() < 8) {
+            return "Password must be at least 8 characters.";
+        }
+        return "OK";
     }
 
     /** This private helper hashes a given user's password into SHA-256 after it has been salted.

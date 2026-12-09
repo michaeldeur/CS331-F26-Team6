@@ -1,17 +1,19 @@
 /**
- * Author: Michael Deur
+ * Author: Michael Deur & Jeffery Hanson
  * Date: Sat Nov 21 08:14:43 PM MDT 2026
  * Description: This class is used to authenticate a face using the Euclidean distance formula on
  * an 128 point face measurement. The user is enrolled during registering and verified during
  * future logins.
  */
+package backend;
+
 public class FaceAuthentication {
     private final PasswordAuthentication userStorage;
 
-    /** This constructor takes in the current instance of PasswordAuthentication and sets
+    /** This constructor takes in the current instance of backend.PasswordAuthentication and sets
      * the corresponding property so it can be used in the rest of the class.
      *
-     * @param userStorage - An instance of PasswordAuthentication
+     * @param userStorage - An instance of backend.PasswordAuthentication
      */
     public FaceAuthentication(PasswordAuthentication userStorage) {
         this.userStorage = userStorage;
@@ -61,7 +63,8 @@ public class FaceAuthentication {
     private double distance(double[] liveFacePoints) {
         String user = userStorage.getCurrentUser();
         String stored = (user == null) ? null
-                : userStorage.findField("SELECT face FROM users WHERE username = ?", user, "face");
+                : userStorage.findField("SELECT face FROM users " +
+                "WHERE username = ?", user, "face");
         if (stored == null || stored.trim().isEmpty()) {
             return -1;
         }
@@ -71,7 +74,9 @@ public class FaceAuthentication {
         }
         double sum = 0;
         for (int i = 0; i < 128; i++) {
-            double diff = Double.parseDouble(storedFacePoints[i].trim()) - liveFacePoints[i];
+            double diff =
+                    Double.parseDouble(storedFacePoints[i].trim())
+                            - liveFacePoints[i];
             sum += diff * diff;
         }
         return Math.sqrt(sum);

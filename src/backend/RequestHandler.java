@@ -1,9 +1,11 @@
 /**
- * Author: Michael Deur
+ * Author: Michael Deur & Jeffery Hanson
  * Date: Fri Nov 20 07:49:22 AM MDT 2026
  * Description: This class is a request handler that takes in HTTP requests, parses json, and
  * completes actions based on the individual requests.
  */
+package backend;
+
 import com.sun.net.httpserver.HttpExchange;
 import com.sun.net.httpserver.HttpHandler;
 import java.io.File;
@@ -39,13 +41,33 @@ public class RequestHandler implements HttpHandler {
         }
         switch (action) {
             case "register":
-                send(channel, 200, "{\"ok\":" + authentication.register(username, password, q1, q2) + "}");
+                boolean regOk = authentication.register(username, password, q1, q2);
+                if (regOk) {
+                    send(channel, 200, "{\"ok\":true}");
+                } else {
+                    String msg = authentication.checkPassword(password);
+                    if ("OK".equals(msg)) {
+                        send(channel, 200, "{\"ok\":false}");
+                    } else {
+                        send(channel, 200, "{\"ok\":false,\"message\":\"" + msg + "\"}");
+                    }
+                }
                 break;
             case "login":
                 send(channel, 200, "{\"ok\":" + authentication.login(username, password) + ",\"hasFace\":" + authentication.hasFace(username) + "}");
                 break;
             case "reset":
-                send(channel, 200, "{\"ok\":" + authentication.resetPassword(username, q1, q2, password) + "}");
+                boolean resetOk = authentication.resetPassword(username, q1, q2, password);
+                if (resetOk) {
+                    send(channel, 200, "{\"ok\":true}");
+                } else {
+                    String msg = authentication.checkPassword(password);
+                    if ("OK".equals(msg)) {
+                        send(channel, 200, "{\"ok\":false}");
+                    } else {
+                        send(channel, 200, "{\"ok\":false,\"message\":\"" + msg + "\"}");
+                    }
+                }
                 break;
             case "logout":
                 authentication.logout();
@@ -73,17 +95,20 @@ public class RequestHandler implements HttpHandler {
      * @throws IOException - Exception for if there is a failure working with the FileInputStream.
      */
     private static void sendFile(HttpExchange channel, String path) throws IOException {
-        String name = "/".equals(path) ? "index.html" : path.substring(1);
-        File file = new File("src", name);
+        String cleanPath = "/".equals(path) ? "index.html" : path.substring(1);
+        if (!cleanPath.startsWith("frontend/") && !cleanPath.startsWith("models/")) {
+            cleanPath = "frontend/" + cleanPath;
+        }
+        File file = new File("src", cleanPath);
         if (!file.exists()) {
-            file = new File(name);
+            file = new File(cleanPath);
         }
         if (!file.exists()) {
             send(channel, 404, "{\"ok\":false}");
             return;
         }
-        String type = name.endsWith(".css") ? "text/css; charset=utf-8"
-                : name.endsWith(".js") ? "application/javascript; charset=utf-8"
+        String type = cleanPath.endsWith(".css") ? "text/css; charset=utf-8"
+                : cleanPath.endsWith(".js") ? "application/javascript; charset=utf-8"
                 : "text/html; charset=utf-8";
         FileInputStream in = new FileInputStream(file);
         byte[] data = in.readAllBytes();
